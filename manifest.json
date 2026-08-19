@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "Azure DevOps Bulk Branch Deleter",
+  "version": "1.7.1",
+  "description": "Adds multi-select checkboxes and safe bulk branch deletion to Azure DevOps branch pages.",
+  "permissions": ["storage"],
+  "host_permissions": [
+    "https://*.visualstudio.com/*",
+    "https://dev.azure.com/*"
+  ],
+  "action": {
+    "default_title": "Azure DevOps Branch Deleter",
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.visualstudio.com/*/_git/*/branches*",
+        "https://dev.azure.com/*/_git/*/branches*"
+      ],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ]
+}
