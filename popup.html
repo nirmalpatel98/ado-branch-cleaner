@@ -1,0 +1,34 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Azure Branch Deleter</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main>
+    <h1>Azure Branch Deleter</h1>
+
+    <label class="switch-row">
+      <span>Enable branch selection</span>
+      <input id="enabled" type="checkbox">
+      <span class="switch"></span>
+    </label>
+
+    <label class="field">
+      <span>Protected branches</span>
+      <input id="protected" type="text"
+             placeholder="main, master, develop, uat, qa">
+      <small>Comma-separated exact names. These cannot be selected.</small>
+    </label>
+
+    <button id="save" type="button">Save</button>
+    <div id="status" role="status"></div>
+
+    <p class="hint">
+      Open or refresh an Azure DevOps <b>Branches</b> page after enabling the extension.
+    </p>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>
