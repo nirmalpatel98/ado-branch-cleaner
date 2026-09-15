@@ -359,6 +359,24 @@
     return { from, to };
   }
 
+  function getStaleDays() {
+    const value = document.getElementById("adb-stale")?.value || "";
+    const days = Number(value);
+    return Number.isFinite(days) && days > 0 ? days : 0;
+  }
+
+  function staleCutoffMs(days = getStaleDays()) {
+    if (!days) return 0;
+    return Date.now() - days * 24 * 60 * 60 * 1000;
+  }
+
+  function matchesStale(dateMs) {
+    const days = getStaleDays();
+    if (!days) return true;
+    if (!dateMs) return false;
+    return dateMs < staleCutoffMs(days);
+  }
+
   function matchesDate(dateMs) {
     const { from, to } = getDateRange();
     if (!from && !to) return true;
@@ -406,7 +424,10 @@
 
   function visibleBranches() {
     return branchEntries().filter(x =>
-      matchesFilter(x.name) && matchesAuthor(x.author) && matchesDate(x.dateMs)
+      matchesFilter(x.name)
+      && matchesAuthor(x.author)
+      && matchesDate(x.dateMs)
+      && matchesStale(x.dateMs)
     );
   }
 
@@ -440,6 +461,15 @@
           <label class="adb-date-filter">To
             <input id="adb-date-to" type="date" aria-label="Authored to date">
           </label>
+          <label class="adb-stale-filter">Stale
+            <select id="adb-stale" aria-label="Show branches stale for">
+              <option value="">Off</option>
+              <option value="30">30 days</option>
+              <option value="60">60 days</option>
+              <option value="90">90 days</option>
+              <option value="180">180 days</option>
+            </select>
+          </label>
         </div>
         <div class="adb-toolbar-row">
           <button type="button" id="adb-select-all">Select all visible</button>
@@ -465,6 +495,7 @@
     panel.querySelector("#adb-date-to").addEventListener("change", rerender);
     panel.querySelector("#adb-date-from").addEventListener("input", rerender);
     panel.querySelector("#adb-date-to").addEventListener("input", rerender);
+    panel.querySelector("#adb-stale").addEventListener("change", rerender);
   }
 
   function closePanel() {
@@ -481,6 +512,18 @@
   function setStatus(text) {
     const status = document.getElementById("adb-status");
     if (status) status.textContent = text;
+  }
+
+  function refreshStatusCounts() {
+    if (STATE.loadError || STATE.loading) return;
+    const total = branchEntries().length;
+    const staleDays = getStaleDays();
+    if (staleDays) {
+      const staleCount = visibleBranches().length;
+      setStatus(`${staleCount} stale (${staleDays}d) of ${total} in this repo`);
+      return;
+    }
+    setStatus(`${total} branch${total === 1 ? "" : "es"} in this repo`);
   }
 
   function updateToolbar() {
@@ -684,10 +727,14 @@
     if (!branches.length) {
       const empty = document.createElement("div");
       empty.className = "adb-empty";
+      const staleDays = getStaleDays();
       empty.textContent = STATE.refs.length
-        ? "No branches match this filter."
+        ? (staleDays
+          ? `No branches older than ${staleDays} days.`
+          : "No branches match this filter.")
         : (STATE.loading ? "Loading branches…" : "No branches found.");
       list.appendChild(empty);
+      refreshStatusCounts();
       return;
     }
 
@@ -695,6 +742,7 @@
     appendTree(frag, buildTree(branches), 0);
     list.appendChild(frag);
     list.scrollTop = scrollTop;
+    refreshStatusCounts();
   }
 
   async function loadCommitMeta() {
@@ -770,6 +818,7 @@
       renderList();
     } finally {
       STATE.loading = false;
+      refreshStatusCounts();
     }
   }
 

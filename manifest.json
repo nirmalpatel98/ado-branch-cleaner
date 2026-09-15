@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Azure DevOps Bulk Branch Deleter",
-  "version": "1.7.1",
+  "version": "1.8.0",
   "description": "Adds multi-select checkboxes and safe bulk branch deletion to Azure DevOps branch pages.",
   "permissions": ["storage"],
   "host_permissions": [

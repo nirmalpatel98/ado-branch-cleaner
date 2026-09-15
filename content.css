@@ -313,6 +313,30 @@
 
 .adb-date-filter input[type="date"]:focus { border-color: #0078d4; }
 
+.adb-stale-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #323130;
+}
+
+.adb-stale-filter select {
+  width: 108px;
+  height: 30px;
+  box-sizing: border-box;
+  padding: 3px 6px;
+  border: 1px solid #8a8886;
+  border-radius: 4px;
+  font-size: 12px;
+  outline: none;
+  background: #fff;
+  color: #323130;
+}
+
+.adb-stale-filter select:focus { border-color: #0078d4; }
+
 #adb-count {
   min-width: 92px;
   font-size: 12px;
