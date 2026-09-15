@@ -13,15 +13,23 @@
     refsLoadedAt: 0,
     apiRoot: "",
     loadError: "",
-    loading: false
+    loading: false,
   };
 
   const ZERO_SHA = "0000000000000000000000000000000000000000";
   const REF_CACHE_MS = 30000;
 
   const DEFAULT_PROTECTED = [
-    "main", "master", "develop", "development",
-    "uat", "qa", "stage", "staging", "production", "prod"
+    "main",
+    "master",
+    "develop",
+    "development",
+    "uat",
+    "qa",
+    "stage",
+    "staging",
+    "production",
+    "prod",
   ];
 
   function normalizeBranchName(name) {
@@ -38,17 +46,18 @@
   function currentRepoContext() {
     const url = new URL(location.href);
     const path = url.pathname.split("/").filter(Boolean);
-    const gitIndex = path.findIndex(x => x === "_git");
+    const gitIndex = path.findIndex((x) => x === "_git");
     if (gitIndex < 0 || !path[gitIndex + 1]) return null;
 
     return {
       origin: url.origin,
       hostname: url.hostname,
-      organization: url.hostname === "dev.azure.com"
-        ? decodeURIComponent(path[0] || "")
-        : url.hostname.split(".")[0],
+      organization:
+        url.hostname === "dev.azure.com"
+          ? decodeURIComponent(path[0] || "")
+          : url.hostname.split(".")[0],
       project: decodeURIComponent(path[gitIndex - 1] || ""),
-      repo: decodeURIComponent(path[gitIndex + 1] || "")
+      repo: decodeURIComponent(path[gitIndex + 1] || ""),
     };
   }
 
@@ -61,13 +70,17 @@
     const org = encodeURIComponent(ctx.organization);
     const roots = [
       `${ctx.origin}/${project}/_apis/git/repositories/${repo}`,
-      `${ctx.origin}/DefaultCollection/${project}/_apis/git/repositories/${repo}`
+      `${ctx.origin}/DefaultCollection/${project}/_apis/git/repositories/${repo}`,
     ];
 
     if (ctx.hostname === "dev.azure.com") {
-      roots.unshift(`${ctx.origin}/${org}/${project}/_apis/git/repositories/${repo}`);
+      roots.unshift(
+        `${ctx.origin}/${org}/${project}/_apis/git/repositories/${repo}`,
+      );
     } else {
-      roots.push(`https://dev.azure.com/${org}/${project}/_apis/git/repositories/${repo}`);
+      roots.push(
+        `https://dev.azure.com/${org}/${project}/_apis/git/repositories/${repo}`,
+      );
     }
 
     return [...new Set(roots)];
@@ -81,14 +94,17 @@
       try {
         const response = await fetch(`${root}?api-version=7.1`, {
           credentials: "include",
-          headers: { "Accept": "application/json" }
+          headers: { Accept: "application/json" },
         });
         const text = await response.text();
         let data = null;
-        try { data = text ? JSON.parse(text) : null; } catch {}
+        try {
+          data = text ? JSON.parse(text) : null;
+        } catch {}
 
         if (!response.ok) {
-          lastError = data?.message || `${response.status} ${response.statusText}`;
+          lastError =
+            data?.message || `${response.status} ${response.statusText}`;
           continue;
         }
 
@@ -108,19 +124,22 @@
     const response = await fetch(`${root}${path}`, {
       credentials: "include",
       headers: {
-        "Accept": "application/json",
+        Accept: "application/json",
         "Content-Type": "application/json",
-        ...(options.headers || {})
+        ...(options.headers || {}),
       },
-      ...options
+      ...options,
     });
 
     const text = await response.text();
     let data = null;
-    try { data = text ? JSON.parse(text) : null; } catch {}
+    try {
+      data = text ? JSON.parse(text) : null;
+    } catch {}
 
     if (!response.ok) {
-      const detail = data?.message || text || `${response.status} ${response.statusText}`;
+      const detail =
+        data?.message || text || `${response.status} ${response.statusText}`;
       throw new Error(detail);
     }
     return { data, response };
@@ -138,20 +157,23 @@
       method: "POST",
       credentials: "include",
       headers: {
-        "Accept": "application/json",
-        "Content-Type": "application/json"
+        Accept: "application/json",
+        "Content-Type": "application/json",
       },
-      body: JSON.stringify(updates)
+      body: JSON.stringify(updates),
     });
 
     const text = await response.text();
     let data = null;
-    try { data = text ? JSON.parse(text) : null; } catch {}
+    try {
+      data = text ? JSON.parse(text) : null;
+    } catch {}
 
     return {
       results: refResults(data),
       httpOk: response.ok,
-      message: data?.message || text || `${response.status} ${response.statusText}`
+      message:
+        data?.message || text || `${response.status} ${response.statusText}`,
     };
   }
 
@@ -180,7 +202,11 @@
 
   async function getRefs(force = false) {
     const now = Date.now();
-    if (!force && STATE.refs.length && now - STATE.refsLoadedAt < REF_CACHE_MS) {
+    if (
+      !force &&
+      STATE.refs.length &&
+      now - STATE.refsLoadedAt < REF_CACHE_MS
+    ) {
       return STATE.refs;
     }
 
@@ -189,7 +215,9 @@
 
     do {
       const query = `/refs?filter=heads/&$top=1000&api-version=7.1${
-        continuationToken ? `&continuationToken=${encodeURIComponent(continuationToken)}` : ""
+        continuationToken
+          ? `&continuationToken=${encodeURIComponent(continuationToken)}`
+          : ""
       }`;
       const { data, response } = await apiFetch(query);
       refs.push(...(data?.value || []));
@@ -203,21 +231,27 @@
   }
 
   function authorOf(branch) {
-    return STATE.authors.get(branch.name)
-      || STATE.authors.get(String(branch.objectId || "").toLowerCase())
-      || "";
+    return (
+      STATE.authors.get(branch.name) ||
+      STATE.authors.get(String(branch.objectId || "").toLowerCase()) ||
+      ""
+    );
   }
 
   function dateOf(branch) {
-    return STATE.dates.get(branch.name)
-      || STATE.dates.get(String(branch.objectId || "").toLowerCase())
-      || "";
+    return (
+      STATE.dates.get(branch.name) ||
+      STATE.dates.get(String(branch.objectId || "").toLowerCase()) ||
+      ""
+    );
   }
 
   function dateMsOf(branch) {
-    return STATE.dateMs.get(branch.name)
-      || STATE.dateMs.get(String(branch.objectId || "").toLowerCase())
-      || 0;
+    return (
+      STATE.dateMs.get(branch.name) ||
+      STATE.dateMs.get(String(branch.objectId || "").toLowerCase()) ||
+      0
+    );
   }
 
   function parseDateMs(value) {
@@ -232,7 +266,20 @@
     const ms = parseDateMs(value);
     if (!ms) return "";
     const date = new Date(ms);
-    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const months = [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec",
+    ];
     const day = date.getDate();
     const month = months[date.getMonth()];
     return date.getFullYear() === new Date().getFullYear()
@@ -259,19 +306,22 @@
 
   function branchEntries() {
     return STATE.refs
-      .map(ref => {
+      .map((ref) => {
         const name = normalizeBranchName(ref.name);
         const objectId = ref.objectId || "";
         return {
           name,
           objectId,
-          author: authorOf({ name, objectId }) || ref.creator?.displayName || "",
+          author:
+            authorOf({ name, objectId }) || ref.creator?.displayName || "",
           date: dateOf({ name, objectId }),
-          dateMs: dateMsOf({ name, objectId })
+          dateMs: dateMsOf({ name, objectId }),
         };
       })
-      .filter(x => x.name)
-      .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: "base" }));
+      .filter((x) => x.name)
+      .sort((a, b) =>
+        a.name.localeCompare(b.name, undefined, { sensitivity: "base" }),
+      );
   }
 
   function sortNodes(nodes) {
@@ -285,13 +335,10 @@
   }
 
   function compactFolders(nodes) {
-    return nodes.map(node => {
+    return nodes.map((node) => {
       if (node.type !== "folder") return node;
       node.children = compactFolders(node.children);
-      while (
-        node.children.length === 1
-        && node.children[0].type === "folder"
-      ) {
+      while (node.children.length === 1 && node.children[0].type === "folder") {
         const only = node.children[0];
         node.name = `${node.name}/${only.name}`;
         node.children = only.children;
@@ -326,7 +373,7 @@
       folders.get(parentPath).children.push({
         type: "branch",
         name: parts[parts.length - 1],
-        branch
+        branch,
       });
     }
 
@@ -337,7 +384,7 @@
 
   function folderBranches(node) {
     const branches = [];
-    const walk = current => {
+    const walk = (current) => {
       if (current.type === "branch") branches.push(current.branch);
       else (current.children || []).forEach(walk);
     };
@@ -346,11 +393,15 @@
   }
 
   function getFilterValue() {
-    return (document.getElementById("adb-filter")?.value || "").trim().toLowerCase();
+    return (document.getElementById("adb-filter")?.value || "")
+      .trim()
+      .toLowerCase();
   }
 
   function getAuthorFilter() {
-    return (document.getElementById("adb-author-filter")?.value || "").trim().toLowerCase();
+    return (document.getElementById("adb-author-filter")?.value || "")
+      .trim()
+      .toLowerCase();
   }
 
   function getDateRange() {
@@ -381,7 +432,9 @@
     const { from, to } = getDateRange();
     if (!from && !to) return true;
     if (!dateMs) return false;
-    let start = from ? parseDateMs(`${from}T00:00:00`) : Number.NEGATIVE_INFINITY;
+    let start = from
+      ? parseDateMs(`${from}T00:00:00`)
+      : Number.NEGATIVE_INFINITY;
     let end = to ? parseDateMs(`${to}T23:59:59.999`) : Number.POSITIVE_INFINITY;
     if (start > end) [start, end] = [end, start];
     return dateMs >= start && dateMs <= end;
@@ -423,11 +476,12 @@
   }
 
   function visibleBranches() {
-    return branchEntries().filter(x =>
-      matchesFilter(x.name)
-      && matchesAuthor(x.author)
-      && matchesDate(x.dateMs)
-      && matchesStale(x.dateMs)
+    return branchEntries().filter(
+      (x) =>
+        matchesFilter(x.name) &&
+        matchesAuthor(x.author) &&
+        matchesDate(x.dateMs) &&
+        matchesStale(x.dateMs),
     );
   }
 
@@ -481,16 +535,22 @@
     `;
     document.body.appendChild(panel);
 
-    panel.querySelector("#adb-select-all").addEventListener("click", selectAllVisible);
+    panel
+      .querySelector("#adb-select-all")
+      .addEventListener("click", selectAllVisible);
     panel.querySelector("#adb-clear").addEventListener("click", clearSelection);
-    panel.querySelector("#adb-delete").addEventListener("click", deleteSelected);
+    panel
+      .querySelector("#adb-delete")
+      .addEventListener("click", deleteSelected);
     panel.querySelector("#adb-close").addEventListener("click", closePanel);
     const rerender = () => {
       renderList();
       updateToolbar();
     };
     panel.querySelector("#adb-filter").addEventListener("input", rerender);
-    panel.querySelector("#adb-author-filter").addEventListener("input", rerender);
+    panel
+      .querySelector("#adb-author-filter")
+      .addEventListener("input", rerender);
     panel.querySelector("#adb-date-from").addEventListener("change", rerender);
     panel.querySelector("#adb-date-to").addEventListener("change", rerender);
     panel.querySelector("#adb-date-from").addEventListener("input", rerender);
@@ -598,7 +658,7 @@
 
     const author = document.createElement("span");
     author.className = "adb-author";
-    author.textContent = protectedBranch ? "protected" : (branch.author || "—");
+    author.textContent = protectedBranch ? "protected" : branch.author || "—";
     author.title = author.textContent;
 
     const date = document.createElement("span");
@@ -619,9 +679,12 @@
   function createFolderItem(node, depth) {
     const collapsed = isPathCollapsed(node.path);
     const branches = folderBranches(node);
-    const selectable = branches.filter(b => !isProtected(b.name));
-    const selectedCount = selectable.filter(b => STATE.selected.has(b.name)).length;
-    const allSelected = selectable.length > 0 && selectedCount === selectable.length;
+    const selectable = branches.filter((b) => !isProtected(b.name));
+    const selectedCount = selectable.filter((b) =>
+      STATE.selected.has(b.name),
+    ).length;
+    const allSelected =
+      selectable.length > 0 && selectedCount === selectable.length;
     const someSelected = selectedCount > 0 && !allSelected;
 
     const item = document.createElement("div");
@@ -634,12 +697,15 @@
     toggle.type = "button";
     toggle.className = "adb-toggle";
     toggle.textContent = collapsed ? "▸" : "▾";
-    toggle.setAttribute("aria-label", collapsed ? `Expand ${node.name}` : `Collapse ${node.name}`);
-    toggle.addEventListener("mousedown", event => {
+    toggle.setAttribute(
+      "aria-label",
+      collapsed ? `Expand ${node.name}` : `Collapse ${node.name}`,
+    );
+    toggle.addEventListener("mousedown", (event) => {
       event.preventDefault();
       event.stopPropagation();
     });
-    toggle.addEventListener("click", event => {
+    toggle.addEventListener("click", (event) => {
       event.preventDefault();
       event.stopPropagation();
       toggleFolderCollapsed(node.path);
@@ -661,7 +727,7 @@
     checkbox.indeterminate = someSelected;
     checkbox.disabled = selectable.length === 0;
     checkbox.setAttribute("aria-label", `Select all branches in ${node.name}`);
-    checkbox.addEventListener("click", event => event.stopPropagation());
+    checkbox.addEventListener("click", (event) => event.stopPropagation());
     checkbox.addEventListener("change", () => {
       const shouldSelect = checkbox.checked;
       for (const branch of selectable) {
@@ -673,7 +739,7 @@
     });
 
     checkWrap.append(checkbox, box);
-    checkWrap.addEventListener("click", event => event.stopPropagation());
+    checkWrap.addEventListener("click", (event) => event.stopPropagation());
 
     const name = document.createElement("span");
     name.className = "adb-name adb-folder-name";
@@ -688,7 +754,7 @@
     date.textContent = "";
 
     item.append(toggle, checkWrap, name, author, date);
-    item.addEventListener("click", event => {
+    item.addEventListener("click", (event) => {
       if (event.target.closest("input, .adb-toggle, .adb-check-wrap")) return;
       toggle.click();
     });
@@ -729,10 +795,12 @@
       empty.className = "adb-empty";
       const staleDays = getStaleDays();
       empty.textContent = STATE.refs.length
-        ? (staleDays
+        ? staleDays
           ? `No branches older than ${staleDays} days.`
-          : "No branches match this filter.")
-        : (STATE.loading ? "Loading branches…" : "No branches found.");
+          : "No branches match this filter."
+        : STATE.loading
+          ? "Loading branches…"
+          : "No branches found.";
       list.appendChild(empty);
       refreshStatusCounts();
       return;
@@ -759,40 +827,49 @@
           name,
           stat.commit?.commitId || "",
           stat.commit?.author?.name || "",
-          stat.commit?.author?.date || stat.commit?.committer?.date || ""
+          stat.commit?.author?.date || stat.commit?.committer?.date || "",
         );
       }
     } catch {}
 
-    const missing = STATE.refs.filter(ref => {
+    const missing = STATE.refs.filter((ref) => {
       const name = normalizeBranchName(ref.name);
-      return !dateOf({ name, objectId: ref.objectId || "" })
-        || !authorOf({ name, objectId: ref.objectId || "" });
+      return (
+        !dateOf({ name, objectId: ref.objectId || "" }) ||
+        !authorOf({ name, objectId: ref.objectId || "" })
+      );
     });
     if (!missing.length) return;
 
     try {
-      const ids = [...new Set(missing.map(ref => ref.objectId).filter(Boolean))];
+      const ids = [
+        ...new Set(missing.map((ref) => ref.objectId).filter(Boolean)),
+      ];
       const byId = new Map();
       for (let i = 0; i < ids.length; i += 200) {
         const chunk = ids.slice(i, i + 200);
         const { data } = await apiFetch(`/commitsbatch?api-version=7.1`, {
           method: "POST",
-          body: JSON.stringify({ ids: chunk, includeIdentities: true })
+          body: JSON.stringify({ ids: chunk, includeIdentities: true }),
         });
-        const commits = Array.isArray(data) ? data : (data?.value || []);
+        const commits = Array.isArray(data) ? data : data?.value || [];
         for (const commit of commits) {
           if (!commit.commitId) continue;
           byId.set(String(commit.commitId).toLowerCase(), {
             author: commit.author?.name || "",
-            date: commit.author?.date || commit.committer?.date || ""
+            date: commit.author?.date || commit.committer?.date || "",
           });
         }
       }
       for (const ref of missing) {
         const meta = byId.get(String(ref.objectId || "").toLowerCase());
         if (!meta) continue;
-        rememberMeta(normalizeBranchName(ref.name), ref.objectId, meta.author, meta.date);
+        rememberMeta(
+          normalizeBranchName(ref.name),
+          ref.objectId,
+          meta.author,
+          meta.date,
+        );
       }
     } catch {}
   }
@@ -823,29 +900,36 @@
   }
 
   async function currentObjectId(branchName, refs) {
-    const wanted = `refs/heads/${normalizeBranchName(branchName)}`.toLowerCase();
-    const ref = (refs || STATE.refs).find(r => String(r.name || "").toLowerCase() === wanted);
+    const wanted =
+      `refs/heads/${normalizeBranchName(branchName)}`.toLowerCase();
+    const ref = (refs || STATE.refs).find(
+      (r) => String(r.name || "").toLowerCase() === wanted,
+    );
     return ref?.objectId || null;
   }
 
   async function tryUnlock(refName, objectId) {
-    await postRefUpdates([{
-      name: refName,
-      oldObjectId: objectId,
-      newObjectId: objectId,
-      isLocked: false
-    }]);
+    await postRefUpdates([
+      {
+        name: refName,
+        oldObjectId: objectId,
+        newObjectId: objectId,
+        isLocked: false,
+      },
+    ]);
   }
 
   async function deleteOneBranch(branchName, objectId) {
     const refName = `refs/heads/${normalizeBranchName(branchName)}`;
 
     const attempt = async (oldObjectId) => {
-      const { results, httpOk, message } = await postRefUpdates([{
-        name: refName,
-        oldObjectId,
-        newObjectId: ZERO_SHA
-      }]);
+      const { results, httpOk, message } = await postRefUpdates([
+        {
+          name: refName,
+          oldObjectId,
+          newObjectId: ZERO_SHA,
+        },
+      ]);
       const result = results[0];
       if (result?.success) return { ok: true };
       const status = result?.updateStatus || "";
@@ -856,7 +940,10 @@
 
     let outcome = await attempt(objectId);
 
-    if (!outcome.ok && /staleoldobjectid/i.test(`${outcome.status} ${outcome.message}`)) {
+    if (
+      !outcome.ok &&
+      /staleoldobjectid/i.test(`${outcome.status} ${outcome.message}`)
+    ) {
       try {
         const refs = await getRefs(true);
         const fresh = await currentObjectId(branchName, refs);
@@ -864,7 +951,10 @@
       } catch {}
     }
 
-    if (!outcome.ok && /lockexists|\blocked\b/i.test(`${outcome.status} ${outcome.message}`)) {
+    if (
+      !outcome.ok &&
+      /lockexists|\blocked\b/i.test(`${outcome.status} ${outcome.message}`)
+    ) {
       try {
         await tryUnlock(refName, objectId);
         outcome = await attempt(objectId);
@@ -875,7 +965,7 @@
     return {
       ok: false,
       name: branchName,
-      reason: deleteFailureReason(outcome.status, outcome.message)
+      reason: deleteFailureReason(outcome.status, outcome.message),
     };
   }
 
@@ -889,7 +979,9 @@
         results[index] = await worker(items[index], index);
       }
     }
-    await Promise.all(Array.from({ length: Math.min(limit, items.length) }, run));
+    await Promise.all(
+      Array.from({ length: Math.min(limit, items.length) }, run),
+    );
     return results;
   }
 
@@ -898,13 +990,17 @@
     if (!entries.length) return;
 
     const names = entries.map(([name]) => name);
-    const preview = names.slice(0, 15).map(x => `• ${x}`).join("\n");
-    const extra = names.length > 15 ? `\n• ...and ${names.length - 15} more` : "";
+    const preview = names
+      .slice(0, 15)
+      .map((x) => `• ${x}`)
+      .join("\n");
+    const extra =
+      names.length > 15 ? `\n• ...and ${names.length - 15} more` : "";
 
     const confirmed = confirm(
       `You are about to DELETE ${names.length} branch${names.length === 1 ? "" : "es"} from Azure DevOps.\n\n` +
-      `${preview}${extra}\n\n` +
-      `Branches that cannot be deleted (policies, force-delete, permissions) will be skipped so the rest can still be removed.\n\nContinue?`
+        `${preview}${extra}\n\n` +
+        `Branches that cannot be deleted (policies, force-delete, permissions) will be skipped so the rest can still be removed.\n\nContinue?`,
     );
     if (!confirmed) return;
 
@@ -926,7 +1022,8 @@
           continue;
         }
 
-        const objectId = await currentObjectId(branchName, refs) || meta?.objectId;
+        const objectId =
+          (await currentObjectId(branchName, refs)) || meta?.objectId;
         if (!objectId) {
           skipped.push(`${branchName} (not found)`);
           continue;
@@ -949,23 +1046,29 @@
       }
 
       let finished = 0;
-      const outcomes = await runPool(work, 4, async item => {
+      const outcomes = await runPool(work, 4, async (item) => {
         const result = await deleteOneBranch(item.branchName, item.objectId);
         finished += 1;
-        if (button) button.textContent = `Deleting ${finished}/${work.length}...`;
+        if (button)
+          button.textContent = `Deleting ${finished}/${work.length}...`;
         return result;
       });
 
-      const succeeded = outcomes.filter(x => x.ok).map(x => x.name);
-      const failed = outcomes.filter(x => !x.ok).map(x => `${x.name} (${x.reason})`);
+      const succeeded = outcomes.filter((x) => x.ok).map((x) => x.name);
+      const failed = outcomes
+        .filter((x) => !x.ok)
+        .map((x) => `${x.name} (${x.reason})`);
 
       const parts = [];
       if (succeeded.length) {
-        parts.push(`Deleted ${succeeded.length} branch${succeeded.length === 1 ? "" : "es"}.`);
+        parts.push(
+          `Deleted ${succeeded.length} branch${succeeded.length === 1 ? "" : "es"}.`,
+        );
       } else {
         parts.push("No branches were deleted.");
       }
-      if (failed.length) parts.push(`Skipped ${failed.length}: ${failed.join("; ")}`);
+      if (failed.length)
+        parts.push(`Skipped ${failed.length}: ${failed.join("; ")}`);
       if (skipped.length) parts.push(`Omitted: ${skipped.join("; ")}`);
 
       alert(parts.join("\n\n"));
@@ -995,8 +1098,8 @@
     STATE.enabled = Boolean(settings.enabled);
     STATE.protectedBranches = new Set(
       (settings.protectedBranches || DEFAULT_PROTECTED)
-        .map(x => normalizeBranchName(x).toLowerCase())
-        .filter(Boolean)
+        .map((x) => normalizeBranchName(x).toLowerCase())
+        .filter(Boolean),
     );
 
     if (STATE.enabled) {
@@ -1009,14 +1112,14 @@
 
   chrome.storage.local.get(
     { enabled: false, protectedBranches: DEFAULT_PROTECTED },
-    applySettings
+    applySettings,
   );
 
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== "local") return;
     chrome.storage.local.get(
       { enabled: false, protectedBranches: DEFAULT_PROTECTED },
-      applySettings
+      applySettings,
     );
   });
 })();

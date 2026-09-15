@@ -11,7 +11,7 @@
   border: 1px solid #8a8886;
   border-radius: 8px;
   background: #f3f2f1;
-  box-shadow: 0 10px 36px rgba(0, 0, 0, .28);
+  box-shadow: 0 10px 36px rgba(0, 0, 0, 0.28);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: #242424;
 }
@@ -40,7 +40,7 @@
 
 #adb-status {
   font-size: 11px;
-  opacity: .9;
+  opacity: 0.9;
   white-space: nowrap;
 }
 
@@ -58,7 +58,9 @@
   cursor: pointer;
 }
 
-#adb-close:hover { background: rgba(255, 255, 255, .18); }
+#adb-close:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
 
 #adb-list-head {
   display: flex;
@@ -71,12 +73,22 @@
   font-weight: 650;
   color: #605e5c;
   text-transform: uppercase;
-  letter-spacing: .04em;
+  letter-spacing: 0.04em;
 }
 
-.adb-col-branch { flex: 1 1 auto; min-width: 0; }
-.adb-col-author { flex: 0 0 150px; width: 150px; }
-.adb-col-date { flex: 0 0 92px; width: 92px; text-align: right; }
+.adb-col-branch {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.adb-col-author {
+  flex: 0 0 150px;
+  width: 150px;
+}
+.adb-col-date {
+  flex: 0 0 92px;
+  width: 92px;
+  text-align: right;
+}
 
 #adb-list {
   max-height: 320px;
@@ -104,11 +116,15 @@
   user-select: none;
 }
 
-.adb-item:hover { background: #deecf9; }
-.adb-item.is-selected { background: #c7e0f4; }
+.adb-item:hover {
+  background: #deecf9;
+}
+.adb-item.is-selected {
+  background: #c7e0f4;
+}
 .adb-item.is-protected {
   cursor: not-allowed;
-  opacity: .62;
+  opacity: 0.62;
 }
 
 .adb-item.adb-folder {
@@ -117,8 +133,12 @@
   font-weight: 650;
 }
 
-.adb-item.adb-folder:hover { background: #f3f2f1; }
-.adb-item.adb-folder.is-selected { background: #deecf9; }
+.adb-item.adb-folder:hover {
+  background: #f3f2f1;
+}
+.adb-item.adb-folder.is-selected {
+  background: #deecf9;
+}
 
 .adb-toggle {
   position: relative;
@@ -138,7 +158,9 @@
   cursor: pointer !important;
   pointer-events: auto !important;
 }
-.adb-toggle:hover { background: #e1dfdd !important; }
+.adb-toggle:hover {
+  background: #e1dfdd !important;
+}
 
 .adb-check-wrap {
   position: relative;
@@ -210,7 +232,9 @@
   white-space: nowrap;
 }
 
-.adb-folder-name { color: #323130; }
+.adb-folder-name {
+  color: #323130;
+}
 
 .adb-author {
   flex: 0 0 150px;
@@ -260,7 +284,10 @@
   font-weight: 600;
 }
 
-#adb-toolbar button:hover { background: #fff; border-color: #0078d4; }
+#adb-toolbar button:hover {
+  background: #fff;
+  border-color: #0078d4;
+}
 #adb-toolbar #adb-delete {
   background: #d13438;
   border-color: #d13438;
@@ -287,7 +314,9 @@
 }
 
 #adb-filter:focus,
-#adb-author-filter:focus { border-color: #0078d4; }
+#adb-author-filter:focus {
+  border-color: #0078d4;
+}
 
 .adb-date-filter {
   display: inline-flex;
@@ -311,7 +340,9 @@
   color: #323130;
 }
 
-.adb-date-filter input[type="date"]:focus { border-color: #0078d4; }
+.adb-date-filter input[type="date"]:focus {
+  border-color: #0078d4;
+}
 
 .adb-stale-filter {
   display: inline-flex;
@@ -335,7 +366,9 @@
   color: #323130;
 }
 
-.adb-stale-filter select:focus { border-color: #0078d4; }
+.adb-stale-filter select:focus {
+  border-color: #0078d4;
+}
 
 #adb-count {
   min-width: 92px;
